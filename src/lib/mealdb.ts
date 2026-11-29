@@ -48,13 +48,65 @@ const toWorldMeal = (raw: RawMeal): WorldMeal | null => {
     id: String(raw.idMeal),
     name,
     photo,
-    category: clean(raw.strCategory) || null,
-    area: clean(raw.strArea) || null,
+    category: translateCategory(clean(raw.strCategory) || null),
+    area: translateArea(clean(raw.strArea) || null),
     ingredients,
     steps,
     youtubeId: ytId(raw.strYoutube),
   };
 };
+
+const AREA_UZ: Record<string, string> = {
+  American: "Amerika",
+  British: "Buyuk Britaniya",
+  Canadian: "Kanada",
+  Chinese: "Xitoy",
+  Croatian: "Xorvatiya",
+  Dutch: "Niderlandiya",
+  Egyptian: "Misr",
+  Filipino: "Filippin",
+  French: "Fransiya",
+  Greek: "Gretsiya",
+  Indian: "Hindiston",
+  Irish: "Irlandiya",
+  Italian: "Italiya",
+  Jamaican: "Yamayka",
+  Japanese: "Yaponiya",
+  Kenyan: "Keniya",
+  Malaysian: "Malayziya",
+  Mexican: "Meksika",
+  Moroccan: "Marokash",
+  Polish: "Polsha",
+  Portuguese: "Portugaliya",
+  Russian: "Rossiya",
+  Spanish: "Ispaniya",
+  Thai: "Tailand",
+  Tunisian: "Tunis",
+  Turkish: "Turkiya",
+  Ukrainian: "Ukraina",
+  Unknown: "Noma'lum",
+  Vietnamese: "Vyetnam",
+};
+
+const CATEGORY_UZ: Record<string, string> = {
+  Beef: "Mol go'shti",
+  Breakfast: "Nonushta",
+  Chicken: "Tovuq go'shti",
+  Dessert: "Shirinlik",
+  Goat: "Echki go'shti",
+  Lamb: "Qo'y go'shti",
+  Miscellaneous: "Turli taomlar",
+  Pasta: "Makaron",
+  Pork: "Cho'chqa go'shti",
+  Seafood: "Dengiz mahsulotlari",
+  Side: "Garnir",
+  Starter: "Ishtaha ochar",
+  Vegan: "Vegan",
+  Vegetarian: "Vegetarian",
+};
+
+const translateArea = (v: string | null): string | null => (v ? AREA_UZ[v] ?? v : null);
+const translateCategory = (v: string | null): string | null => (v ? CATEGORY_UZ[v] ?? v : null);
 
 export async function loadWorldMeals(): Promise<WorldMeal[]> {
   const results = await Promise.allSettled(

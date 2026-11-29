@@ -35,7 +35,11 @@ interface DishView {
   shoppingItems: string[];
 }
 
-const FRIDGE = ["Guruch", "Go'sht", "Sabzi", "Piyoz", "Kartoshka", "Un", "Tuxum", "Yog'", "Pomidor", "Sut"];
+const FRIDGE = [
+  "Guruch", "Go'sht", "Tovuq", "Sabzi", "Piyoz", "Kartoshka", "Un", "Tuxum", "Yog'", "Pomidor",
+  "Sut", "Qatiq", "Sariyog'", "Pishloq", "Sarimsoq", "Bodring", "Karam", "Baqlajon", "Bulg'or qalampiri",
+  "Ko'kat", "Loviyo", "No'xat", "Makaron", "Shakar", "Ziravorlar",
+];
 
 const RECIPES: Recipe[] = [
   {
