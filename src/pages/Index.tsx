@@ -1,6 +1,17 @@
-import { useState } from "react";
-import { Search, Refrigerator, ShoppingCart, X, Play, Clock, Flame, Trash2, Plus } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Refrigerator, ShoppingCart, UtensilsCrossed, X, Play, Clock, Flame, Trash2, Plus } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import oshPalov from "../assets/osh_palov_fdbbf8ca_0.png";
+import somsa from "../assets/somsa_871c0820_0.png";
+import lagman from "../assets/lagman_aa4d568d_0.png";
+import shorva from "../assets/shorva_f3543a05_0.png";
+import mastava from "../assets/mastava_60fc32e1_0.png";
+import chuchvara from "../assets/chuchvara_04ac108e_0.png";
+import qatlama from "../assets/qatlama_0277dce3_0.png";
+import omlet from "../assets/omlet_02d6fcaa_0.png";
+
+type Tab = "recipes" | "fridge" | "shopping";
 
 interface Recipe {
   id: number;
@@ -19,7 +30,7 @@ const RECIPES: Recipe[] = [
   {
     id: 1,
     name: "Osh (Palov)",
-    photo: "https://images.unsplash.com/photo-1516684732162-798a0062be99?w=600&h=400&fit=crop",
+    photo: oshPalov,
     time: 90,
     kcal: 620,
     ingredients: ["Guruch", "Go'sht", "Sabzi", "Piyoz", "Yog'"],
@@ -28,12 +39,12 @@ const RECIPES: Recipe[] = [
       "Go'shtni qo'shib 10 daqiqa qovuring.",
       "Sabzi va guruchni solib suv quying, 40 daqiqa pishiring.",
     ],
-    youtubeId: "6L1k6W5x5qE",
+    youtubeId: "g96eovcrauA",
   },
   {
     id: 2,
     name: "Somsa",
-    photo: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&h=400&fit=crop",
+    photo: somsa,
     time: 60,
     kcal: 480,
     ingredients: ["Un", "Go'sht", "Piyoz", "Yog'"],
@@ -42,12 +53,12 @@ const RECIPES: Recipe[] = [
       "Go'sht va piyozdan qiyma tayyorlang.",
       "Xamirga o'rab, pechda qizarguncha pishiring.",
     ],
-    youtubeId: "7p0R4m7s0aU",
+    youtubeId: "uNiYzFbDHmw",
   },
   {
     id: 3,
     name: "Lag'mon",
-    photo: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=400&fit=crop",
+    photo: lagman,
     time: 60,
     kcal: 540,
     ingredients: ["Un", "Go'sht", "Sabzi", "Piyoz", "Pomidor"],
@@ -56,12 +67,12 @@ const RECIPES: Recipe[] = [
       "Go'sht va sabzavotlarni qovurib sous qiling.",
       "Lag'monni qaynatib sous bilan tortiqing.",
     ],
-    youtubeId: "5q4s6c9x8vA",
+    youtubeId: "UgSPdU4kVaY",
   },
   {
     id: 4,
     name: "Sho'rva",
-    photo: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&h=400&fit=crop",
+    photo: shorva,
     time: 75,
     kcal: 310,
     ingredients: ["Go'sht", "Kartoshka", "Sabzi", "Piyoz"],
@@ -70,12 +81,12 @@ const RECIPES: Recipe[] = [
       "Sabzi va piyozni qo'shing.",
       "Kartoshkani solib 20 daqiqa pishiring.",
     ],
-    youtubeId: "9g8h7j6k5lM",
+    youtubeId: "3Yrr9PjTQiw",
   },
   {
     id: 5,
     name: "Mastava",
-    photo: "https://images.unsplash.com/photo-1543339308-43e59d6b73a6?w=600&h=400&fit=crop",
+    photo: mastava,
     time: 60,
     kcal: 380,
     ingredients: ["Guruch", "Go'sht", "Pomidor", "Sabzi", "Piyoz"],
@@ -84,12 +95,12 @@ const RECIPES: Recipe[] = [
       "Pomidor va sabzini qo'shib suv quying.",
       "Guruchni solib qaynaguncha pishiring.",
     ],
-    youtubeId: "3f4g5h6j7kL",
+    youtubeId: "RptagvReKi8",
   },
   {
     id: 6,
     name: "Chuchvara",
-    photo: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=600&h=400&fit=crop",
+    photo: chuchvara,
     time: 70,
     kcal: 450,
     ingredients: ["Un", "Go'sht", "Piyoz", "Tuxum"],
@@ -98,12 +109,12 @@ const RECIPES: Recipe[] = [
       "Go'shtli qiymani kichik-kichik o'rab oling.",
       "Suvda 8 daqiqa qaynating.",
     ],
-    youtubeId: "2w3e4r5t6yU",
+    youtubeId: "G5G5Vuo-CK4",
   },
   {
     id: 7,
     name: "Qatlama",
-    photo: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&h=400&fit=crop",
+    photo: qatlama,
     time: 45,
     kcal: 400,
     ingredients: ["Un", "Tuxum", "Yog'", "Sut"],
@@ -112,12 +123,12 @@ const RECIPES: Recipe[] = [
       "Xamirni yupqa yoyib yog' bilan qatlang.",
       "Tovada ikki tomonini pishiring.",
     ],
-    youtubeId: "8i9o0p1a2sD",
+    youtubeId: "GYM6rvJ8yxg",
   },
   {
     id: 8,
     name: "Tuxumli omlet",
-    photo: "https://images.unsplash.com/photo-1510693206972-df098062cb71?w=600&h=400&fit=crop",
+    photo: omlet,
     time: 15,
     kcal: 250,
     ingredients: ["Tuxum", "Pomidor", "Piyoz", "Yog'"],
@@ -126,99 +137,131 @@ const RECIPES: Recipe[] = [
       "Tuxumni sabzavotlar bilan aralashtiring.",
       "Yog'li tovada pishiring.",
     ],
-    youtubeId: "4z5x6c7v8bN",
+    youtubeId: "6UydVnwcpkE",
   },
 ];
 
 export default function Index() {
+  const [tab, setTab] = useState<Tab>("recipes");
   const [search, setSearch] = useState("");
+  const [onlyFridge, setOnlyFridge] = useState(false);
   const [fridge, setFridge] = useState<string[]>([]);
   const [shopping, setShopping] = useState<string[]>([]);
   const [openRecipe, setOpenRecipe] = useState<Recipe | null>(null);
 
+  useEffect(() => {
+    if (!openRecipe) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenRecipe(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openRecipe]);
+
   const toggleFridge = (item: string) =>
     setFridge((f) => (f.includes(item) ? f.filter((i) => i !== item) : [...f, item]));
 
-  const addToShopping = (recipe: Recipe) =>
-    setShopping((s) =>
-      Array.from(new Set([...s, ...recipe.ingredients.filter((i) => !fridge.includes(i))]))
-    );
+  const addToShopping = (recipe: Recipe) => {
+    const missing = recipe.ingredients.filter((i) => !fridge.includes(i));
+    if (missing.length === 0) {
+      toast("Bu taom uchun hamma masalliq muzlatkichda bor");
+      return;
+    }
+    setShopping((s) => Array.from(new Set([...s, ...missing])));
+    toast.success(`${missing.length} ta masalliq xarid ro'yxatiga qo'shildi`);
+  };
 
   const q = search.trim().toLowerCase();
-  const visible = RECIPES.map((r) => ({
-    recipe: r,
-    matches: r.ingredients.filter((i) => fridge.includes(i)).length,
-  }))
-    .filter(({ recipe }) => recipe.name.toLowerCase().includes(q))
-    .filter(({ matches }) => fridge.length === 0 || matches > 0)
-    .sort((a, b) => b.matches - a.matches);
+
+  const visible = useMemo(
+    () =>
+      RECIPES.map((recipe) => ({
+        recipe,
+        matches: recipe.ingredients.filter((i) => fridge.includes(i)).length,
+      }))
+        .filter(
+          ({ recipe }) =>
+            q === "" ||
+            recipe.name.toLowerCase().includes(q) ||
+            recipe.ingredients.some((i) => i.toLowerCase().includes(q))
+        )
+        .filter(({ matches }) => !onlyFridge || fridge.length === 0 || matches > 0)
+        .sort((a, b) => b.matches - a.matches),
+    [q, fridge, onlyFridge]
+  );
+
+  const cookable = RECIPES.filter((r) => r.ingredients.every((i) => fridge.includes(i)));
+
+  const tabs: { id: Tab; label: string; icon: typeof Search; count?: number }[] = [
+    { id: "recipes", label: "Taomlar", icon: UtensilsCrossed },
+    { id: "fridge", label: "Muzlatkich", icon: Refrigerator, count: fridge.length },
+    { id: "shopping", label: "Xarid ro'yxati", icon: ShoppingCart, count: shopping.length },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 pt-4 pb-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">Nima Pishiray?</h1>
-              <p className="text-sm text-muted-foreground">Muzlatkichingizdagi mahsulotlardan taom toping</p>
-            </div>
-            <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
-              <ShoppingCart className="h-5 w-5" />
-              {shopping.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-semibold text-destructive-foreground">
-                  {shopping.length}
-                </span>
-              )}
-            </div>
-          </div>
-          <div className="relative mt-3">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Taom qidirish..."
-              className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
-            />
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-6">
-        <section>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Refrigerator className="h-5 w-5 text-primary" /> Muzlatkichim
-            </h2>
-            {fridge.length > 0 && (
-              <button onClick={() => setFridge([])} className="text-sm font-medium text-primary hover:underline">
-                Tozalash ({fridge.length})
-              </button>
-            )}
-          </div>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-            {FRIDGE.map((item) => {
-              const active = fridge.includes(item);
+          <h1 className="text-2xl font-bold tracking-tight">Nima Pishiray?</h1>
+          <p className="text-sm text-muted-foreground">Muzlatkichingizdagi mahsulotlardan taom toping</p>
+          <nav className="mt-3 grid grid-cols-3 gap-2">
+            {tabs.map(({ id, label, icon: Icon, count }) => {
+              const active = tab === id;
               return (
                 <button
-                  key={item}
-                  onClick={() => toggleFridge(item)}
+                  key={id}
+                  onClick={() => setTab(id)}
                   className={cn(
-                    "min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition",
-                    active
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-border bg-card text-foreground hover:border-primary/50"
+                    "flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-medium transition",
+                    active ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted text-foreground hover:bg-muted/70"
                   )}
                 >
-                  {item}
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{label}</span>
+                  {!!count && (
+                    <span
+                      className={cn(
+                        "flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-semibold",
+                        active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+                      )}
+                    >
+                      {count}
+                    </span>
+                  )}
                 </button>
               );
             })}
-          </div>
-        </section>
+          </nav>
+        </div>
+      </header>
 
-        <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-          <section>
-            <h2 className="mb-3 text-lg font-semibold">Tayyor taomlar</h2>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        {tab === "recipes" && (
+          <section className="space-y-4">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Taom yoki masalliq qidirish..."
+                className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted-foreground">Topildi: {visible.length} ta taom</p>
+              <button
+                onClick={() => setOnlyFridge((v) => !v)}
+                disabled={fridge.length === 0}
+                className={cn(
+                  "min-h-11 rounded-xl border px-4 text-sm font-medium transition disabled:opacity-50",
+                  onlyFridge ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground"
+                )}
+              >
+                Faqat muzlatkichdagilar
+              </button>
+            </div>
+
             {visible.length === 0 ? (
               <p className="rounded-xl bg-muted p-6 text-center text-sm text-muted-foreground">Hech narsa topilmadi</p>
             ) : (
@@ -231,12 +274,8 @@ export default function Index() {
                       onClick={() => setOpenRecipe(recipe)}
                       className="group overflow-hidden rounded-2xl border border-border bg-card text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <div className="h-28 w-full overflow-hidden bg-muted sm:h-32">
-                        <img
-                          src={recipe.photo}
-                          alt={recipe.name}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
+                      <div className="h-28 w-full overflow-hidden sm:h-32">
+                        <img src={recipe.photo} alt={recipe.name} className="h-full w-full object-cover" />
                       </div>
                       <div className="space-y-2 p-3">
                         <h3 className="line-clamp-1 font-semibold">{recipe.name}</h3>
@@ -262,39 +301,79 @@ export default function Index() {
               </div>
             )}
           </section>
+        )}
 
-          <aside className="h-fit rounded-2xl border border-border bg-card p-4 shadow-sm lg:sticky lg:top-40">
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold">
-              <ShoppingCart className="h-5 w-5 text-primary" /> Xarid ro'yxati
-            </h2>
+        {tab === "fridge" && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Muzlatkichingizdagi mahsulotlar</h2>
+              {fridge.length > 0 && (
+                <button onClick={() => setFridge([])} className="min-h-11 px-2 text-sm font-medium text-primary hover:underline">
+                  Tozalash
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+              {FRIDGE.map((item) => {
+                const active = fridge.includes(item);
+                return (
+                  <button
+                    key={item}
+                    onClick={() => toggleFridge(item)}
+                    className={cn(
+                      "min-h-11 rounded-xl border px-3 text-sm font-medium transition",
+                      active
+                        ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                        : "border-border bg-card text-foreground hover:border-primary/50"
+                    )}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-sm text-muted-foreground">
+                Hozir tayyorlash mumkin: <span className="font-semibold text-foreground">{cookable.length} ta taom</span>
+              </p>
+              {cookable.length > 0 && (
+                <p className="mt-2 text-sm">{cookable.map((r) => r.name).join(", ")}</p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {tab === "shopping" && (
+          <section className="mx-auto max-w-xl space-y-4">
+            <h2 className="text-lg font-semibold">Xarid ro'yxati</h2>
             {shopping.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">Ro'yxat bo'sh</p>
+              <p className="rounded-xl bg-muted p-6 text-center text-sm text-muted-foreground">Ro'yxat bo'sh</p>
             ) : (
-              <ul className="space-y-2">
-                {shopping.map((item) => (
-                  <li key={item} className="flex items-center justify-between rounded-lg bg-muted px-3 py-2 text-sm">
-                    <span>{item}</span>
-                    <button
-                      onClick={() => setShopping((s) => s.filter((i) => i !== item))}
-                      aria-label={`${item} ni o'chirish`}
-                      className="text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <ul className="space-y-2">
+                  {shopping.map((item) => (
+                    <li key={item} className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm">
+                      <span>{item}</span>
+                      <button
+                        onClick={() => setShopping((s) => s.filter((i) => i !== item))}
+                        aria-label={`${item} ni o'chirish`}
+                        className="flex h-11 w-11 items-center justify-center text-muted-foreground hover:text-destructive"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={() => setShopping([])}
+                  className="min-h-11 w-full rounded-xl border border-border bg-card text-sm font-medium hover:bg-muted"
+                >
+                  Ro'yxatni tozalash
+                </button>
+              </>
             )}
-            {shopping.length > 0 && (
-              <button
-                onClick={() => setShopping([])}
-                className="mt-3 w-full rounded-lg border border-border py-2 text-sm font-medium hover:bg-muted"
-              >
-                Tozalash
-              </button>
-            )}
-          </aside>
-        </div>
+          </section>
+        )}
       </main>
 
       {openRecipe && (
@@ -303,15 +382,17 @@ export default function Index() {
           onClick={() => setOpenRecipe(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
             onClick={(e) => e.stopPropagation()}
             className="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-background shadow-xl sm:max-w-lg sm:rounded-3xl"
           >
-            <div className="flex items-center justify-between border-b border-border p-4">
+            <div className="sticky top-0 flex items-center justify-between border-b border-border bg-background p-4">
               <h3 className="line-clamp-1 text-lg font-semibold">{openRecipe.name}</h3>
               <button
                 onClick={() => setOpenRecipe(null)}
                 aria-label="Yopish"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-muted"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-muted"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -329,7 +410,9 @@ export default function Index() {
               </div>
 
               <div>
-                <h4 className="mb-2 font-semibold">Ingredientlar</h4>
+                <h4 className="mb-2 flex items-center gap-2 font-semibold">
+                  <Play className="h-4 w-4 text-primary" /> Ingredientlar
+                </h4>
                 <div className="flex flex-wrap gap-2">
                   {openRecipe.ingredients.map((i) => (
                     <span
@@ -346,10 +429,10 @@ export default function Index() {
               </div>
 
               <div>
-                <h4 className="mb-2 font-semibold">Tayyorlash</h4>
+                <h4 className="mb-2 font-semibold">Tayyorlash bosqichlari</h4>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-                  {openRecipe.steps.map((s) => (
-                    <li key={s}>{s}</li>
+                  {openRecipe.steps.map((s, idx) => (
+                    <li key={idx}>{s}</li>
                   ))}
                 </ol>
               </div>
