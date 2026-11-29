@@ -14,6 +14,10 @@ import omlet from "../assets/omlet_02d6fcaa_0.png";
 
 type Tab = "recipes" | "world" | "fridge" | "shopping";
 
+type DishType = "Suyuq ovqat" | "Quyuq ovqat" | "Xamirli ovqat" | "Salat" | "Desert";
+
+const DISH_TYPES: DishType[] = ["Suyuq ovqat", "Quyuq ovqat", "Xamirli ovqat", "Salat", "Desert"];
+
 interface Recipe {
   id: number;
   name: string;
@@ -34,6 +38,7 @@ interface DishView {
   steps: string[];
   shoppingItems: string[];
 }
+
 
 const FRIDGE = [
   "Guruch", "Go'sht", "Tovuq", "Sabzi", "Piyoz", "Kartoshka", "Un", "Tuxum", "Yog'", "Pomidor",
@@ -169,6 +174,8 @@ export default function Index() {
   const [worldLoading, setWorldLoading] = useState(false);
   const [worldError, setWorldError] = useState(false);
   const [worldReload, setWorldReload] = useState(0);
+  const [fridgeSearch, setFridgeSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<DishType | "all">("all");
 
   useEffect(() => {
     if (tab !== "world" || worldMeals) return;
@@ -456,8 +463,29 @@ export default function Index() {
                 </button>
               )}
             </div>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                value={fridgeSearch}
+                onChange={(e) => setFridgeSearch(e.target.value)}
+                placeholder="Mahsulot qidirish (masalan: tuz, olma)..."
+                className="h-11 w-full rounded-xl border border-border bg-card pl-10 pr-4 text-sm outline-none transition focus:ring-2 focus:ring-ring"
+              />
+            </div>
+            {fridgeSearch.trim() !== "" && (
+              <button
+                onClick={() => {
+                  const name = fridgeSearch.trim();
+                  if (!fridge.includes(name)) setFridge((f) => [...f, name]);
+                  setFridgeSearch("");
+                }}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary bg-card text-sm font-medium text-primary"
+              >
+                <Plus className="h-4 w-4" /> "{fridgeSearch.trim()}" ni muzlatkichga qo'shish
+              </button>
+            )}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
-              {FRIDGE.map((item) => {
+              {FRIDGE.filter((item) => item.toLowerCase().includes(fridgeSearch.trim().toLowerCase())).map((item) => {
                 const active = fridge.includes(item);
                 return (
                   <button
